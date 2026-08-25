@@ -1,11 +1,23 @@
 ---
 name: b2b-detail-page-images
-description: Generate a 5-6 image, 3:2 premium B2B product-detail set from product photos, specifications, date, and target market. Use for visually distinctive independent-site imagery, localized scenes, buyer-decision content, sourced market signals, Rally Riders branding, and foldered PNG delivery; do not use for a single poster or consumer ad.
+description: Generate a 5-6 image, 3:2 premium B2B product-detail set from product photos, specifications, date, and target market. Use for visually distinctive independent-site imagery, localized scenes, buyer-decision content, sourced market signals, Rally Riders branding, and foldered PNG delivery; do not use for a single poster or consumer ad. Use variant when the user repeats the same market and page structure and only changes size, model, or photos; use overlay when visuals already exist and only logo or copy changes.
 ---
 
 # B2B Detail Page Images
 
 Create a premium independent-site image sequence that lowers buyer decision cost. The generated scene is the primary content; exact copy is a restrained editorial layer, not a repeated half-page template.
+
+## Runtime mode
+
+Pick one mode before any Image-2 call. If the user says "同样的要求", "same requirements", or only changes size, model, photos, logo, language, or copy, do not use `full`.
+
+| Mode | When | Do |
+|---|---|---|
+| `full` | New product **and** new market | Fact sheet, six theses, market research in parallel with generation, probe, then a six-page Image-2 wave |
+| `variant` | Same market and same six-page architecture; new size, model, or photos | Update the fact sheet and identity photos only. Reuse theses, page-spec coordinates, and the previous market section. Do not browse again. |
+| `overlay` | Visuals already exist; logo, copy, or language change | No Image-2. Batch-render over the existing visuals. |
+
+Transparent vs white-background logo is `overlay` when the six visuals are already on disk.
 
 ## Required outcome
 
@@ -30,16 +42,42 @@ Treat supplied design examples as style/composition references only unless the u
 
 ## Workflow
 
+Brand, folder, claim, and `sources.md` rules apply in every mode.
+
+### overlay
+
+1. Point `--visuals` at the existing visual PNGs. Each file must already be exactly `1536x1024`.
+2. Update page-specs for logo `field`, copy, or language only.
+3. Continue at [Batch overlay and QA](#batch-overlay-and-qa).
+
+### variant
+
+1. Update the fact sheet for the new model or size. Copy the market section from the previous `sources.md` and keep its cutoff unless the user asks to refresh it.
+2. Reuse the six visual theses and page-spec geometry. Replace identity references and size-dependent copy only.
+3. Continue at [Generate](#generate).
+
+### full
+
 1. Parse the parameter source with a structured reader. Build a fact sheet containing field, value, unit, model, source, and confidence. Resolve conflicts before using the affected fact. Never invent specifications, certifications, test results, commercial terms, market size, or growth rates.
-2. Browse for current target-market evidence because market data is time-sensitive. Prefer official statistics, customs/import data, government agencies, trade associations, and primary research. Record publication date, measurement period, geography, and metric definition. If credible quantitative evidence is unavailable, use a sourced qualitative signal without a percentage.
-3. Read [references/content-architecture.md](references/content-architecture.md). Create a six-page story in which each page answers one buyer question and has its own visual thesis. Write the six art-direction briefs side by side before generating so similarity is visible early.
-4. Use the installed `imagegen` skill with `gpt-image-2`, one edit/generation call per concept, `1536x1024`, high quality, PNG, and no `input_fidelity`. Use the bundled CLI when compatible. If the user explicitly selected an OpenAI-compatible relay and the CLI cannot target it, use that relay's documented image endpoint; keep the key local, keep `gpt-image-2`, and record the provider in `sources.md`.
-5. For every call, label product images as identity references and any inspiration image as a style/composition reference only. Describe a concrete camera, location, light, atmosphere, cultural context, and graphic idea. Preserve product silhouette, wheel count, frame, lights, racks, controls, body panels, graphics, and supplied accessories.
-6. Generate the visual layer without factual typography, numbers, logo, watermark, contact details, price, QR code, certification marks, flags, or platform logos. Do not require a fixed copy area. Ask only for small, composition-aware breathing room where that page's final copy will sit.
-7. Read [references/rendering-and-qa.md](references/rendering-and-qa.md). Add exact copy and the real logo with `scripts/render_editorial_page.py`. Use copy only where it improves the buying decision. Default to one headline, one short support line, and either one compact fact cluster or one source note.
-8. Inspect all pages at full size and as a contact sheet. Reject a page if it looks like a template reuse, if text dominates the photograph, or if the product has drifted. Regenerate only the faulty visual or revise only its page spec.
-9. Run `scripts/validate_package.py <project-folder>`. Finish only when it passes.
-10. Deliver the containing-folder link plus direct links to every final image. State the Image-2 model, provider, market-data cutoff, and any facts intentionally left unclaimed.
+2. Read [references/content-architecture.md](references/content-architecture.md). Write six buyer questions and six visual theses side by side. Image prompts need a local environment in one phrase, not market statistics.
+3. Start generation as soon as the six theses exist. Run market research in parallel with the Image-2 wave: at most two official or primary sources, stop after five minutes. Put numbers only on page 5 overlay and in `sources.md`. If no credible quantitative evidence exists, use one sourced qualitative signal without a percentage.
+4. Continue at [Generate](#generate).
+
+### Generate
+
+Used by `full` and `variant`. Read [references/rendering-and-qa.md](references/rendering-and-qa.md) once per run, not once per page.
+
+1. Write all six Image-2 prompts before the first production call. Use the installed `imagegen` skill with `gpt-image-2`, `1536x1024`, high quality, PNG, and no `input_fidelity`. Never `gpt-image-2-high`. Use the bundled CLI when compatible. If the user explicitly selected an OpenAI-compatible relay and the CLI cannot target it, use that relay's documented image endpoint; keep the key local, keep `gpt-image-2`, and record the provider in `sources.md`. Follow the identity-reference rule in the rendering reference.
+2. Probe the channel with the shortest page-1 prompt and a single identity image. If the request is blocked or unauthorized, stop and diagnose. Do not open the other pages.
+3. After the probe succeeds, issue all six production calls in one parallel tool batch: one call per page, every page in the same wave. Do not overlay, inspect, or finish page 1 before launching pages 2-6.
+4. Continue at [Batch overlay and QA](#batch-overlay-and-qa).
+
+### Batch overlay and QA
+
+1. Add exact copy and the real logo with `scripts/render_editorial_batch.py`. Use copy only where it improves the buying decision. Default to one headline, one short support line, and either one compact fact cluster or one source note.
+2. Run `scripts/make_contact_sheet.py <project-folder>`. Inspect `contact-sheet.png` and `contact-sheet-390.png` only. Reject a named cell if it looks like a template reuse, if text dominates the photograph, or if the product has drifted. Regenerate only that visual or its page spec.
+3. Run `scripts/validate_package.py <project-folder>`. Finish only when it passes.
+4. Deliver the containing-folder link plus direct links to every final image. State the Image-2 model, provider, market-data cutoff, and any facts intentionally left unclaimed.
 
 ## Claim rules
 
@@ -54,5 +92,5 @@ Treat supplied design examples as style/composition references only unless the u
 - Product identity remains more important than spectacle. Do not redesign the vehicle to make the image more dramatic.
 - Text normally covers less than 20% of the canvas. A compact data rail/card may reach 25% only on the dedicated specification page. Never reserve a uniform 40-50% panel across the set.
 - Keep the selected supplied logo small and composition-aware. Place it after generation with adequate clear space. Use the transparent PNG only when no-background branding is requested; do not add a lime or white field behind it in that mode.
-- Design typography for a mobile-width preview as well as the full-size image. On a `1536x1024` page, default to genuinely bold display type and bold numeric values; use eyebrow `26+` px, title `56+` px, body `36+` px, numeric values `44+` px, data labels `28+` px, and source notes `20+` px. Shorten copy before shrinking below these sizes, then inspect the actual `390` px-wide raster instead of judging only at full resolution.
+- Design typography for a mobile-width preview as well as the full-size image. On a `1536x1024` page, default to genuinely bold display type and bold numeric values; use eyebrow `26+` px, title `56+` px, body `36+` px, numeric values `44+` px, data labels `28+` px, and source notes `20+` px. Shorten copy before shrinking below these sizes. Check the 390 px strip from `scripts/make_contact_sheet.py` instead of opening each page separately.
 - Use local terrain, work patterns, architecture, clothing, and light without flags, stereotypes, generic safari imagery, or treating a continent as one culture. For regional targets, vary believable sub-regional contexts and avoid country-specific claims.

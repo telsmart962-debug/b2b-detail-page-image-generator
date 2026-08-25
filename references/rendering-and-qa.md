@@ -1,15 +1,15 @@
 # Rendering and QA
 
-Use this reference after the six art directions and fact sheet are ready.
+Use this reference once per run after the six art directions and fact sheet are ready. Parallel batching, probes, and runtime modes live in `SKILL.md`.
 
 ## Image-2 visual layer
 
-Use one `gpt-image-2` call per page. Label every input by role:
+Use `gpt-image-2`, not `gpt-image-2-high`. One call per page. Label every input by role:
 
 ```text
 Use case: ads-marketing
 Asset type: premium independent-site B2B detail-page visual layer
-Input images: Images 1-5: exact product-identity references from different views; Image 6: style/composition reference only
+Input images: Images 1-3: exact product-identity references from the same three views on every page (front three-quarter, side, cargo/rear or the closest equivalents in the supplied set). Add a fourth identity image only when a required part is not visible in those three. Optional last image: style/composition reference only, and only on the pages that need it.
 Primary request: <one page-specific visual thesis>
 Scene/backdrop: <specific target-market environment and activity>
 Subject: preserve the exact supplied product; specify moving/parked, camera angle, scale, and interaction
@@ -21,37 +21,11 @@ Constraints: no text, numbers, logo, watermark, contact information, prices, QR 
 Avoid: generic stock-photo composition, repeated half-screen copy area, fake decals, duplicated wheels, altered windshield, invented seats, implausible cargo
 ```
 
-Use `1536x1024`, high quality, PNG. Do not set input fidelity for `gpt-image-2`.
+Use `1536x1024`, high quality, PNG. Do not set input fidelity for `gpt-image-2`. Save bare visuals as `visuals/01.png` through `visuals/06.png`.
 
 ## Editorial page spec
 
-Create one JSON file per page for `scripts/render_editorial_page.py`. Coordinates are pixels on a `1536x1024` canvas. Every page can choose its own placement and treatment.
-
-```json
-{
-  "page_number": "01",
-  "scrims": [
-    {"kind": "gradient-left", "extent": 0.46, "color": "#142D34", "max_alpha": 175}
-  ],
-  "accents": [
-    {"kind": "bar", "x": 68, "y": 142, "w": 84, "h": 8, "color": "#B8D040"}
-  ],
-  "copy": {
-    "x": 68,
-    "y": 174,
-    "width": 610,
-    "eyebrow": "1.2 M MULTIPURPOSE ELECTRIC TRICYCLE",
-    "title": "Built for everyday enterprise",
-    "subtitle": "A compact platform for daily work.",
-    "title_size": 72,
-    "title_color": "#FFFFFF",
-    "subtitle_size": 38,
-    "subtitle_color": "#E8EEEC"
-  },
-  "logo": {"x": 68, "y": 66, "width": 140, "field": "white"},
-  "source": {"text": "Supplier sheet, 2026-08-24.", "x": 68, "y": 974, "width": 720, "color": "#D7E0DE", "size": 22}
-}
-```
+Create one JSON file per page named `01.json` through `06.json`. Coordinates are pixels on a `1536x1024` canvas. Copy [page-spec.example.json](page-spec.example.json) and change placement per page. Optional `filename` becomes the final PNG name (`01_hero.png`); otherwise the batch renderer slugs `copy.title`.
 
 Optional blocks:
 
@@ -60,19 +34,21 @@ Optional blocks:
 - `scrims`: `gradient-left`, `gradient-right`, `gradient-top`, `gradient-bottom`, or `box`. Use the smallest opacity and extent that keeps copy readable.
 - `accents`: `bar`, `line`, or `polygon`. Use lime sparingly.
 
-Render:
+Render the set in one pass:
 
 ```powershell
-& $python scripts/render_editorial_page.py `
-  --spec page-specs/01.json `
-  --visual visuals/01.png `
+& $python scripts/render_editorial_batch.py `
+  --specs page-specs `
+  --visuals visuals `
   --logo assets/rally-riders-logo-white.jpg `
-  --out 'B2B详情页图片/2026-08-24_Product_Africa_V2/01_hero.png'
+  --out-dir 'B2B详情页图片/2026-08-24_Product_Africa_V2'
 ```
 
-Use the older `render_detail_page.py` only when the user explicitly requests a conventional technical-panel layout.
+Use `scripts/render_editorial_page.py` only to rebuild a single rejected page. Use the older `render_detail_page.py` only when the user explicitly requests a conventional technical-panel layout.
 
 For explicit no-background branding, pass `assets/rally-riders-logo-transparent.png` and set the page-spec logo field to `"none"`. The renderer preserves PNG alpha; do not place a white or lime rectangle behind the transparent mark.
+
+The renderer rejects visuals that are not already `1536x1024`. Do not crop or pad to fit.
 
 ## `sources.md`
 
@@ -85,11 +61,15 @@ Record:
 - missing evidence and excluded claims;
 - Image-2 model, provider/endpoint family, prompt-file paths, and which inputs were identity versus style references.
 
-Never place the API key in `sources.md`, prompts, JSON specs, images, or filenames.
+In `variant` mode, copy the previous market section and name the set it came from. Never place the API key in `sources.md`, prompts, JSON specs, images, or filenames.
 
 ## Visual QA
 
-Inspect all finals at full size and as a six-page contact sheet.
+```powershell
+& $python scripts/make_contact_sheet.py 'B2B详情页图片/2026-08-24_Product_Africa_V2'
+```
+
+Inspect only `contact-sheet.png` and `contact-sheet-390.png`. Regenerate the named cell, not the whole set.
 
 - Product identity and visible configuration match the product references.
 - No invented accessory, wheel, decal, certification mark, safety claim, or function.
@@ -97,11 +77,11 @@ Inspect all finals at full size and as a six-page contact sheet.
 - Market metrics state geography, period, and metric type; source note is readable.
 - Logo is the requested supplied asset, undistorted, clear of edges, and visually subordinate to the product. Default width is about `130-150` px on a `1536` px canvas; do not exceed `160` px without a page-specific reason. When no-background branding is requested, verify that the transparent PNG has a real alpha channel and no visible chroma halo.
 - Display titles and numeric values use a true bold face, not only a condensed regular face.
-- Inspect the actual `390` px-wide downscaled raster. Body copy remains directly legible, parameter labels are not hairline-small, and no text relies on desktop zoom. As a starting floor at full resolution, use eyebrow `26+` px, title `56+` px, body `36+` px, numeric values `44+` px, data labels `28+` px, and source notes `20+` px. Shorten text before reducing size.
+- On the 390 px strip, body copy remains directly legible, parameter labels are not hairline-small, and no text relies on desktop zoom. As a starting floor at full resolution, use eyebrow `26+` px, title `56+` px, body `36+` px, numeric values `44+` px, data labels `28+` px, and source notes `20+` px. Shorten text before reducing size.
 - Typography follows the image's geometry and normally covers less than 20% of the canvas.
 - Opaque/translucent panels are compact; no fixed half-screen panel recurs across the set.
 - At thumbnail size, all six pages have visibly different silhouettes and focal structures.
-- At full size, the product remains the visual subject and text never overlaps critical product geometry.
-- Every final is `1536x1024`, 3:2, and has a unique semantic filename.
+- The product remains the visual subject and text never overlaps critical product geometry.
+- Every final is `1536x1024`, 3:2, PNG, and named `01_` through `06_` with a unique semantic suffix.
 
 Run the package validator last. Correct failures rather than bypassing them.

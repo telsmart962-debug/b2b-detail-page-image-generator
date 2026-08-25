@@ -14,6 +14,20 @@ The workflow is designed to reduce buyer decision cost. It combines product-iden
 - A `sources.md` record covering claims, evidence gaps, market sources, model, provider, and prompt paths
 - Foldered PNG delivery with package validation
 
+## Runtime modes
+
+Pick a mode before generation. Do not restart a `full` run when the user is iterating.
+
+| Mode | When | Expected path |
+|---|---|---|
+| `full` | New product and new market | Fact sheet, six theses, market research in parallel with a six-page Image-2 wave |
+| `variant` | Same market and same six-page architecture; new size, model, or photos | Reuse theses, page-specs, and market sources; regenerate visuals only |
+| `overlay` | Visuals already exist; logo, copy, or language change | No Image-2; batch-render over existing `1536x1024` visuals |
+
+After the Image-2 channel probe succeeds, all six production calls go out in one parallel batch. QA is one contact sheet plus one 390 px strip, not six separate inspections.
+
+Run the skill at normal reasoning effort. Extra-high reasoning serializes thinking and does not make Image-2 faster.
+
 ## Required Inputs
 
 1. Three to five high-resolution photos of the same product or model
@@ -34,6 +48,12 @@ git clone https://github.com/telsmart962-debug/b2b-detail-page-image-generator.g
 
 Restart Codex after installation. The skill is invoked as `$b2b-detail-page-images`.
 
+Python overlay scripts need Pillow:
+
+```powershell
+pip install -r requirements.txt
+```
+
 ## Example Request
 
 ```text
@@ -42,15 +62,27 @@ project date, and target market into six premium 3:2 B2B detail-page images.
 Use the transparent Rally Riders logo and keep all unsupported claims out.
 ```
 
+Same market, new size:
+
+```text
+Variant of the previous Africa set. Same six-page structure and market
+sources. Swap in the 1.5 m product photos and keep the transparent logo.
+```
+
+Logo only:
+
+```text
+Overlay only: keep the current visuals and switch to the transparent logo.
+```
+
 ## Workflow
 
-1. Parse the specification source and create an evidence-aware fact sheet.
-2. Research current target-market signals from primary or official sources.
-3. Plan six buyer questions and six meaningfully different art directions.
-4. Generate one high-quality `gpt-image-2` visual per page.
-5. Add exact typography and the real logo locally after generation.
-6. Inspect full-size and 390 px mobile previews.
-7. Run `scripts/validate_package.py` before delivery.
+1. Choose `full`, `variant`, or `overlay`.
+2. For `full`, parse specifications and write six art directions. Start market research in parallel with generation, not before it.
+3. Probe Image-2 once, then generate all six `gpt-image-2` visuals in one parallel wave.
+4. Batch-render typography and the real logo.
+5. Inspect `contact-sheet.png` and `contact-sheet-390.png`.
+6. Run `scripts/validate_package.py` before delivery.
 
 ## Repository Structure
 
@@ -62,6 +94,8 @@ references/content-architecture.md
 references/rendering-and-qa.md
 references/page-spec.example.json
 scripts/render_editorial_page.py
+scripts/render_editorial_batch.py
+scripts/make_contact_sheet.py
 scripts/render_detail_page.py
 scripts/validate_package.py
 ```
@@ -80,8 +114,9 @@ No API key is included in this repository. Keep keys in a local `.env` file or a
 ## Validation
 
 ```powershell
+python scripts/render_editorial_batch.py --specs page-specs --visuals visuals --logo assets/rally-riders-logo-transparent.png --out-dir <final-project-folder>
+python scripts/make_contact_sheet.py <final-project-folder>
 python scripts/validate_package.py <final-project-folder>
 ```
 
-The validator requires 5-6 unique numbered images at `1536 x 1024` and a `sources.md` file.
-
+The validator requires 5-6 unique PNGs named `01_` through `06_` at `1536 x 1024` and a `sources.md` file.

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 try:
-    from PIL import Image, ImageDraw, ImageFont, ImageOps
+    from PIL import Image, ImageDraw, ImageFont
 except ImportError as exc:
     raise SystemExit("Pillow is required. Install it in the active Python environment.") from exc
 
@@ -239,7 +239,7 @@ def draw_copy(draw: ImageDraw.ImageDraw, spec: dict) -> None:
         int(spec.get("title_max_lines", 3)),
         bold=True,
         condensed=bool(spec.get("condensed", True)),
-        min_size=int(spec.get("title_min_size", 34)),
+        min_size=int(spec.get("title_min_size", MIN_TITLE_SIZE)),
     )
     y = draw_lines(
         draw,
@@ -403,19 +403,19 @@ def validate_spec(spec: dict) -> None:
         raise ValueError(f"eyebrow_size must be at least {MIN_EYEBROW_SIZE} for mobile readability")
     if int(copy.get("title_size", 68)) < MIN_TITLE_SIZE:
         raise ValueError(f"title_size must be at least {MIN_TITLE_SIZE} for mobile readability")
-    if copy.get("subtitle") and int(copy.get("subtitle_size", 28)) < MIN_BODY_SIZE:
+    if copy.get("subtitle") and int(copy.get("subtitle_size", MIN_BODY_SIZE)) < MIN_BODY_SIZE:
         raise ValueError(f"subtitle_size must be at least {MIN_BODY_SIZE} for mobile readability")
     stats = spec.get("stats", {})
     if stats:
-        if int(stats.get("value_size", 38)) < MIN_VALUE_SIZE:
+        if int(stats.get("value_size", 48)) < MIN_VALUE_SIZE:
             raise ValueError(f"value_size must be at least {MIN_VALUE_SIZE}")
-        if int(stats.get("label_size", 20)) < MIN_LABEL_SIZE:
+        if int(stats.get("label_size", MIN_LABEL_SIZE)) < MIN_LABEL_SIZE:
             raise ValueError(f"label_size must be at least {MIN_LABEL_SIZE}")
     chips = spec.get("chips", {})
-    if chips and int(chips.get("size", 20)) < MIN_LABEL_SIZE:
+    if chips and int(chips.get("size", MIN_LABEL_SIZE)) < MIN_LABEL_SIZE:
         raise ValueError(f"chip size must be at least {MIN_LABEL_SIZE}")
     source = spec.get("source", {})
-    if source and int(source.get("size", 16)) < MIN_SOURCE_SIZE:
+    if source and int(source.get("size", 22)) < MIN_SOURCE_SIZE:
         raise ValueError(f"source size must be at least {MIN_SOURCE_SIZE}")
     logo = spec.get("logo", {})
     if logo and int(logo.get("width", 140)) > MAX_LOGO_WIDTH:
@@ -424,8 +424,12 @@ def validate_spec(spec: dict) -> None:
 
 def render(spec: dict, visual_path: Path, logo_path: Path) -> Image.Image:
     validate_spec(spec)
-    visual = Image.open(visual_path).convert("RGB")
-    base = ImageOps.fit(visual, (WIDTH, HEIGHT), method=Image.Resampling.LANCZOS).convert("RGBA")
+    with Image.open(visual_path) as visual:
+        if visual.size != (WIDTH, HEIGHT):
+            raise ValueError(
+                f"Visual {visual_path.name} must be exactly {WIDTH}x{HEIGHT}, got {visual.size[0]}x{visual.size[1]}"
+            )
+        base = visual.convert("RGBA")
     base = draw_scrims(base, spec.get("scrims", []))
     draw = ImageDraw.Draw(base)
     draw_accents(draw, spec.get("accents", []))
@@ -447,7 +451,10 @@ def main() -> int:
         if not path.is_file():
             raise SystemExit(f"Input file not found: {path}")
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
-    output = render(spec, args.visual, args.logo)
+    try:
+        output = render(spec, args.visual, args.logo)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.out.exists():
         raise SystemExit(f"Refusing to overwrite existing output: {args.out}")
