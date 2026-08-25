@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.pyo
+.DS_Store
+Thumbs.db
+.server.pid
+outputs/
+dist/
+build/
+

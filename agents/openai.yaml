@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rally Riders B2B 详情页图片"
+  short_description: "生成5至6张独立站级视觉、兼顾证据链与采购决策的B2B详情页图片"
+  icon_small: "./assets/rally-riders-logo.jpg"
+  icon_large: "./assets/rally-riders-logo.jpg"
+  brand_color: "#B8D040"
+  default_prompt: "使用 $b2b-detail-page-images，把我的产品图片、参数表、日期和目标国家制作成6张3:2 B2B详情页图片。"

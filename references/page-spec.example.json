@@ -1,0 +1,17 @@
+{
+  "page_number": "01",
+  "eyebrow": "BUILT FOR DISTRIBUTORS",
+  "title": "Choose the right vehicle for the job",
+  "subtitle": "A concise buyer-first overview using only verified product and market facts.",
+  "layout": "left",
+  "metrics": [
+    {"value": "300 mm", "label": "Ground clearance"},
+    {"value": "6-speed", "label": "Transmission"},
+    {"value": "1 unit", "label": "Sample MOQ"}
+  ],
+  "bullets": [
+    {"heading": "FIT FIRST", "body": "Match terrain, load, certification, and service needs before choosing a configuration."},
+    {"heading": "NO HIDDEN ASSUMPTIONS", "body": "Unverified options and market approvals stay out of the page."}
+  ],
+  "source": "Demo content only. Replace with the supplied specification sheet and dated market sources."
+}
