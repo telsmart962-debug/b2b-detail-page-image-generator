@@ -14,7 +14,8 @@ except ImportError as exc:
     raise SystemExit("Pillow is required. Install it in the active Python environment.") from exc
 
 
-FINAL_PATTERN = re.compile(r"^\d{2}_.+\.(png|jpe?g|webp)$", re.IGNORECASE)
+FINAL_PATTERN = re.compile(r"^(\d{2})_.+\.png$", re.IGNORECASE)
+REJECTED_PATTERN = re.compile(r"^\d{2}_.+\.(jpe?g|webp)$", re.IGNORECASE)
 
 
 def parse_args() -> argparse.Namespace:
@@ -40,8 +41,17 @@ def main() -> int:
         raise SystemExit(f"Folder not found: {folder}")
 
     images = sorted(path for path in folder.iterdir() if path.is_file() and FINAL_PATTERN.match(path.name))
+    for path in folder.iterdir():
+        if path.is_file() and REJECTED_PATTERN.match(path.name):
+            errors.append(f"{path.name}: finals must be PNG")
     if not 5 <= len(images) <= 6:
-        errors.append(f"Expected 5 or 6 numbered final images; found {len(images)}")
+        errors.append(f"Expected 5 or 6 numbered final PNGs named NN_*.png; found {len(images)}")
+    else:
+        numbers = [int(FINAL_PATTERN.match(path.name).group(1)) for path in images]  # type: ignore[union-attr]
+        expected = list(range(1, len(images) + 1))
+        if numbers != expected:
+            names = ", ".join(path.name for path in images)
+            errors.append(f"Expected consecutive 01_ through {len(images):02d}_ filenames; got {names}")
     if not args.no_require_sources and not (folder / "sources.md").is_file():
         errors.append("Missing sources.md")
 
@@ -68,7 +78,8 @@ def main() -> int:
             print(f"- {error}")
         return 1
 
-    print(f"Package validation passed: {len(images)} unique 1536x1024 images plus sources.md")
+    sources_note = "plus sources.md" if (folder / "sources.md").is_file() else "without sources.md"
+    print(f"Package validation passed: {len(images)} unique 1536x1024 PNGs {sources_note}")
     return 0
 
 
