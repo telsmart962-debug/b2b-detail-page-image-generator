@@ -4,10 +4,16 @@
 __pycache__/
 *.py[cod]
 *.pyo
+*.part
+*.response.json
+*.headers.txt
+*.image2.json
+*.pending.json
+*.state.json
+*.batch.lock
 .DS_Store
 Thumbs.db
 .server.pid
 outputs/
 dist/
 build/
-

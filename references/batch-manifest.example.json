@@ -1,0 +1,18 @@
+{
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "output_format": "png",
+  "max_retries": 3,
+  "jobs": [
+    {
+      "id": "01-hero",
+      "prompt_path": "prompts/01-hero.txt",
+      "output_path": "visuals/01-hero.png",
+      "reference_paths": [
+        "inputs/identity/01-front.png",
+        "inputs/identity/02-side.png"
+      ]
+    }
+  ]
+}

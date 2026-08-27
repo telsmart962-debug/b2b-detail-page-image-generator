@@ -89,7 +89,7 @@ Never place the API key in `sources.md`, prompts, JSON specs, images, or filenam
 
 ## Visual QA
 
-Inspect all finals at full size and as a six-page contact sheet.
+Inspect all finals individually at full size and at `390` px width. Do not spend time producing a six-page contact sheet unless the user explicitly asks for one or a suspected similarity issue genuinely requires it for diagnosis.
 
 - Product identity and visible configuration match the product references.
 - No invented accessory, wheel, decal, certification mark, safety claim, or function.

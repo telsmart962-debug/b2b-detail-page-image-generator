@@ -329,9 +329,11 @@ def draw_stats(draw: ImageDraw.ImageDraw, spec: dict) -> None:
         value_box = draw.textbbox((text_x, value_y), str(item["value"]), font=value_font)
         label_y = value_y + (value_box[3] - value_box[1]) + 12
         label_lines = wrap_lines(draw, str(item["label"]), label_font, item_width - padding * 2)
+        if len(label_lines) > 2:
+            raise ValueError(f"Stat label exceeds two lines: {item}")
         label_end = draw_lines(
             draw,
-            label_lines[:2],
+            label_lines,
             text_x,
             label_y,
             item_width - padding * 2,
