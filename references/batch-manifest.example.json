@@ -3,16 +3,55 @@
   "size": "1536x1024",
   "quality": "high",
   "output_format": "png",
-  "max_retries": 3,
+  "max_generation_attempts": 2,
   "jobs": [
     {
       "id": "01-hero",
+      "vehicle_angle": "front-left-three-quarter",
+      "camera_position": "eye-level-wide",
       "prompt_path": "prompts/01-hero.txt",
       "output_path": "visuals/01-hero.png",
-      "reference_paths": [
-        "inputs/identity/01-front.png",
-        "inputs/identity/02-side.png"
-      ]
+      "reference_paths": ["inputs/identity/01-front-left.png", "inputs/identity/02-side.png"]
+    },
+    {
+      "id": "02-workday",
+      "vehicle_angle": "true-right-side",
+      "camera_position": "low-tracking",
+      "prompt_path": "prompts/02-workday.txt",
+      "output_path": "visuals/02-workday.png",
+      "reference_paths": ["inputs/identity/02-side.png", "inputs/identity/03-rear.png"]
+    },
+    {
+      "id": "03-engineering",
+      "vehicle_angle": "head-on",
+      "camera_position": "low-symmetric",
+      "prompt_path": "prompts/03-engineering.txt",
+      "output_path": "visuals/03-engineering.png",
+      "reference_paths": ["inputs/identity/01-front-left.png", "inputs/identity/02-side.png"]
+    },
+    {
+      "id": "04-second-use",
+      "vehicle_angle": "rear-right-three-quarter",
+      "camera_position": "elevated-documentary",
+      "prompt_path": "prompts/04-second-use.txt",
+      "output_path": "visuals/04-second-use.png",
+      "reference_paths": ["inputs/identity/03-rear.png", "inputs/identity/02-side.png"]
+    },
+    {
+      "id": "05-market",
+      "vehicle_angle": "true-rear",
+      "camera_position": "telephoto-compression",
+      "prompt_path": "prompts/05-market.txt",
+      "output_path": "visuals/05-market.png",
+      "reference_paths": ["inputs/identity/03-rear.png", "inputs/identity/02-side.png"]
+    },
+    {
+      "id": "06-procurement",
+      "vehicle_angle": "rear-left-three-quarter",
+      "camera_position": "low-wide-environmental",
+      "prompt_path": "prompts/06-procurement.txt",
+      "output_path": "visuals/06-procurement.png",
+      "reference_paths": ["inputs/identity/03-rear.png", "inputs/identity/01-front-left.png"]
     }
   ]
 }

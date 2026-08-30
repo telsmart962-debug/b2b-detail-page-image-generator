@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render exact buyer-facing copy and Rally Riders branding over an Image-2 visual."""
+"""Legacy technical-panel renderer; the default workflow uses the editorial renderer."""
 
 from __future__ import annotations
 
@@ -7,6 +7,9 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+from final_image import save_final_png
+from workflow_clock import require_time_remaining
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -30,6 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--visual", required=True, type=Path)
     parser.add_argument("--logo", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--workflow-clock", required=True, type=Path)
     return parser.parse_args()
 
 
@@ -186,16 +190,25 @@ def render(spec: dict, visual_path: Path, logo_path: Path) -> Image.Image:
 
 def main() -> int:
     args = parse_args()
+    try:
+        require_time_remaining(args.workflow_clock.resolve(), "total")
+    except (ValueError, RuntimeError) as exc:
+        raise SystemExit(str(exc)) from exc
     for path in (args.spec, args.visual, args.logo):
         if not path.is_file():
             raise SystemExit(f"Input file not found: {path}")
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
     output = render(spec, args.visual, args.logo)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    if args.out.exists():
-        raise SystemExit(f"Refusing to overwrite existing output: {args.out}")
-    output.save(args.out, format="PNG", optimize=True)
-    print(f"Rendered {args.out} ({WIDTH}x{HEIGHT})")
+    try:
+        file_bytes = save_final_png(output, args.out)
+    except (FileExistsError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
+    try:
+        require_time_remaining(args.workflow_clock.resolve(), "total")
+    except (ValueError, RuntimeError) as exc:
+        args.out.unlink(missing_ok=True)
+        raise SystemExit(str(exc)) from exc
+    print(f"Rendered {args.out} ({WIDTH}x{HEIGHT}, {file_bytes:,} bytes)")
     return 0
 
 

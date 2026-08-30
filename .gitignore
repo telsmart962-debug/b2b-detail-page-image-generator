@@ -17,3 +17,13 @@ Thumbs.db
 outputs/
 dist/
 build/
+
+# Local product inputs, generated work state, and customer deliverables.
+/B2B详情页图片/
+/_work/
+/inputs/
+/prompts/
+/visuals/
+/rejected/
+/sources.md
+/batch-manifest.json

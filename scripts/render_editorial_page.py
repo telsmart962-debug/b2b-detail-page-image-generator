@@ -8,6 +8,9 @@ import json
 import sys
 from pathlib import Path
 
+from final_image import save_final_png
+from workflow_clock import require_time_remaining
+
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError as exc:
@@ -34,6 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--visual", required=True, type=Path)
     parser.add_argument("--logo", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--workflow-clock", required=True, type=Path)
     return parser.parse_args()
 
 
@@ -402,11 +406,11 @@ def validate_spec(spec: dict) -> None:
         raise ValueError("Use no more than five chips")
     copy = spec["copy"]
     if copy.get("eyebrow") and int(copy.get("eyebrow_size", 28)) < MIN_EYEBROW_SIZE:
-        raise ValueError(f"eyebrow_size must be at least {MIN_EYEBROW_SIZE} for mobile readability")
+        raise ValueError(f"eyebrow_size must be at least {MIN_EYEBROW_SIZE} for desktop readability")
     if int(copy.get("title_size", 68)) < MIN_TITLE_SIZE:
-        raise ValueError(f"title_size must be at least {MIN_TITLE_SIZE} for mobile readability")
+        raise ValueError(f"title_size must be at least {MIN_TITLE_SIZE} for desktop readability")
     if copy.get("subtitle") and int(copy.get("subtitle_size", 28)) < MIN_BODY_SIZE:
-        raise ValueError(f"subtitle_size must be at least {MIN_BODY_SIZE} for mobile readability")
+        raise ValueError(f"subtitle_size must be at least {MIN_BODY_SIZE} for desktop readability")
     stats = spec.get("stats", {})
     if stats:
         if int(stats.get("value_size", 38)) < MIN_VALUE_SIZE:
@@ -445,16 +449,25 @@ def render(spec: dict, visual_path: Path, logo_path: Path) -> Image.Image:
 
 def main() -> int:
     args = parse_args()
+    try:
+        require_time_remaining(args.workflow_clock.resolve(), "total")
+    except (ValueError, RuntimeError) as exc:
+        raise SystemExit(str(exc)) from exc
     for path in (args.spec, args.visual, args.logo):
         if not path.is_file():
             raise SystemExit(f"Input file not found: {path}")
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
     output = render(spec, args.visual, args.logo)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    if args.out.exists():
-        raise SystemExit(f"Refusing to overwrite existing output: {args.out}")
-    output.save(args.out, format="PNG", optimize=True)
-    print(f"Rendered {args.out} ({WIDTH}x{HEIGHT})")
+    try:
+        file_bytes = save_final_png(output, args.out)
+    except (FileExistsError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
+    try:
+        require_time_remaining(args.workflow_clock.resolve(), "total")
+    except (ValueError, RuntimeError) as exc:
+        args.out.unlink(missing_ok=True)
+        raise SystemExit(str(exc)) from exc
+    print(f"Rendered {args.out} ({WIDTH}x{HEIGHT}, {file_bytes:,} bytes)")
     return 0
 
 

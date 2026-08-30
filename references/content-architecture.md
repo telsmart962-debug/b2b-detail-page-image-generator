@@ -33,7 +33,7 @@ Write one buyer question, one message, and one visual thesis for each page befor
    - Use a premium inspection, warehouse, port, or logistics setting unlike earlier scenes.
    - Show only supplied commercial facts. Turn missing facts into a concise inquiry checklist.
 
-Use five pages only when two pages would otherwise repeat the same supported idea.
+All six pages are required. When two pages appear to repeat one supported idea, change the buyer question, scene, product role, camera grammar, or proof treatment rather than dropping a page.
 
 ## Diversity matrix
 
@@ -42,13 +42,14 @@ Before generation, compare all pages across these axes:
 | Axis | Required variation across six pages |
 |---|---|
 | Scene family | enterprise/fleet, live commerce, technical, rural/cooperative, city/data, procurement/logistics |
-| Camera | at least four of low wide, eye-level documentary, aerial, telephoto compression, macro, controlled studio |
+| Vehicle-facing angle | use the six canonical families once each: front left three-quarter, true right side, head-on, rear right three-quarter, true rear, and rear left three-quarter |
+| Camera | use the six canonical slots once each: eye-level wide, low tracking, low symmetric, elevated documentary, telephoto compression, and low wide environmental; camera position does not replace vehicle-facing-angle diversity |
 | Light | at least four of dawn, hard daylight, golden hour, blue hour/night, controlled studio, atmospheric weather |
 | Product role | fleet hero, moving work tool, engineering object, loaded/parked workflow, route anchor, inspected shipment |
 | Graphic language | monumental type, small glass inset, precision callouts, caption/keyline, integrated data, checklist |
 | Copy location | do not use the same edge or box geometry more than twice |
 
-If three or more axes repeat between two pages, redesign one before generation.
+Before prompting, write a six-row angle matrix and assign the strongest matching identity reference to each row. Do not use a front three-quarter angle more than once. A mirrored, tighter, higher, or lower version of the same broad view still counts as a repeat. If three or more other axes repeat between two pages, redesign one before generation.
 
 ## Copy and density
 

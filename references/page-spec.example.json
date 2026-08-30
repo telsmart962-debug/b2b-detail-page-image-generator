@@ -1,17 +1,47 @@
 {
   "page_number": "01",
-  "eyebrow": "BUILT FOR DISTRIBUTORS",
-  "title": "Choose the right vehicle for the job",
-  "subtitle": "A concise buyer-first overview using only verified product and market facts.",
-  "layout": "left",
-  "metrics": [
-    {"value": "300 mm", "label": "Ground clearance"},
-    {"value": "6-speed", "label": "Transmission"},
-    {"value": "1 unit", "label": "Sample MOQ"}
+  "scrims": [
+    {
+      "kind": "gradient-left",
+      "extent": 0.42,
+      "color": "#142D34",
+      "max_alpha": 170
+    }
   ],
-  "bullets": [
-    {"heading": "FIT FIRST", "body": "Match terrain, load, certification, and service needs before choosing a configuration."},
-    {"heading": "NO HIDDEN ASSUMPTIONS", "body": "Unverified options and market approvals stay out of the page."}
+  "accents": [
+    {
+      "kind": "bar",
+      "x": 68,
+      "y": 142,
+      "w": 84,
+      "h": 8,
+      "color": "#B8D040"
+    }
   ],
-  "source": "Demo content only. Replace with the supplied specification sheet and dated market sources."
+  "copy": {
+    "x": 68,
+    "y": 174,
+    "width": 610,
+    "eyebrow": "VERIFIED PRODUCT CATEGORY",
+    "title": "Built for everyday enterprise",
+    "subtitle": "Replace this line with one evidence-backed buyer outcome.",
+    "title_size": 72,
+    "title_color": "#FFFFFF",
+    "subtitle_size": 38,
+    "subtitle_color": "#E8EEEC"
+  },
+  "logo": {
+    "x": 68,
+    "y": 66,
+    "width": 140,
+    "field": "white"
+  },
+  "source": {
+    "text": "Replace with the exact supplied or primary source and date.",
+    "x": 68,
+    "y": 974,
+    "width": 720,
+    "color": "#D7E0DE",
+    "size": 22
+  }
 }
