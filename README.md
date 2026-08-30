@@ -35,7 +35,7 @@ Copy the entire message below into a new Codex chat on the other device. No term
 请使用 $skill-installer 从以下公开 GitHub 仓库安装 Codex Skill。Skill 位于仓库根目录（path 为 .），安装名称请固定为 b2b-detail-page-images：
 https://github.com/telsmart962-debug/b2b-detail-page-image-generator
 
-安装完成后请检查 SKILL.md 是否可读取，并告诉我它将在下一轮对话中可用。下一轮我会用 $b2b-detail-page-images 调用它；如果没有自动出现，请提示我重启 Codex。
+安装完成后请检查 requirements.txt；如果当前 Python 运行时无法导入 Pillow，请安装其中的依赖。然后检查 SKILL.md 是否可读取，并告诉我它将在下一轮对话中可用。下一轮我会用 $b2b-detail-page-images 调用它；如果没有自动出现，请提示我重启 Codex。不要向我索要或在对话中输出 API 密钥。
 ```
 
 API credentials are not included. Each teammate must configure any required image-provider key only on their own device and must not paste it into a shared prompt or commit it to this repository.
@@ -48,6 +48,9 @@ Clone this repository into the Codex skills directory:
 $codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
 git clone https://github.com/telsmart962-debug/b2b-detail-page-image-generator.git `
   (Join-Path $codexHome "skills\b2b-detail-page-images")
+
+python -m pip install -r `
+  (Join-Path $codexHome "skills\b2b-detail-page-images\requirements.txt")
 ```
 
 Codex normally detects the installed skill automatically. It is invoked as `$b2b-detail-page-images`; restart Codex only if it does not appear on the next turn.
@@ -83,6 +86,7 @@ references/rendering-and-qa.md
 references/page-spec.example.json
 references/generation-reliability.md
 references/batch-manifest.example.json
+requirements.txt                    Python runtime dependency
 scripts/render_editorial_page.py
 scripts/final_image.py
 scripts/render_detail_page.py       Legacy explicit-use panel renderer
